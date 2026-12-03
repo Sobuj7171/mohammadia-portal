@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mohammadia Enterprise Portal</title>
+<style>
+:root{--theme:#0f766e;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--danger:#dc2626;--ok:#16a34a;--warn:#d97706}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text)}
+button{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;margin:4px 0 10px}
+.hidden{display:none!important}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.btn-primary{background:var(--theme);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-ok{background:var(--ok);color:#fff}.btn-ghost{background:#e2e8f0;color:var(--text)}
+.header{position:sticky;top:0;z-index:50;background:var(--theme);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.header img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.header .hamb{font-size:22px;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px}
+.header .title{font-size:17px;font-weight:700;flex:1}
+.header .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.sidenav{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#0f172a;color:#e2e8f0;z-index:100;transition:left .25s;overflow-y:auto;padding:16px}
+.sidenav.open{left:0}
+.sidenav h3{color:#fff;margin:10px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.sidenav a,.sidenav .navitem{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;color:#cbd5e1;text-decoration:none;font-size:15px;cursor:pointer}
+.sidenav a:hover,.sidenav .navitem:hover{background:#1e293b;color:#fff}
+.sidenav .navitem.active{background:var(--theme);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:none}
+.overlay.show{display:block}
+.grid{display:grid;gap:10px}
+.grid-2{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:repeat(4,1fr)}
+.stat{background:#fff;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid transparent}
+.stat:hover{border-color:var(--theme)}
+.stat .num{font-size:26px;font-weight:800}.stat .lbl{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f8fafc}
+.badge{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.b-green{background:#dcfce7;color:#166534}.b-red{background:#fee2e2;color:#991b1b}.b-amber{background:#fef3c7;color:#92400e}.b-blue{background:#dbeafe;color:#1e40af}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.modal .box.wide{max-width:720px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:110px}
+video{width:100%;border-radius:12px;background:#000}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 22px;border-radius:12px;z-index:300;font-size:14px}
+.lockwrap{position:fixed;inset:0;z-index:400;background:linear-gradient(160deg,var(--theme),#0f172a);display:flex;align-items:center;justify-content:center;color:#fff}
+.lockbox{text-align:center;width:300px}
+.lockbox input{text-align:center;font-size:22px;letter-spacing:8px;border-radius:14px;border:none}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pinpad button{background:rgba(255,255,255,.12);color:#fff;font-size:20px;padding:14px;border-radius:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 12px;margin-bottom:4px}
+.tabs button{background:#e2e8f0;color:#334155;white-space:nowrap;padding:8px 14px;font-size:13px}
+.tabs button.on{background:var(--theme);color:#fff}
+.radar{position:relative;background:radial-gradient(circle,#0f172a 0%,#020617 100%);border-radius:16px;height:380px;overflow:hidden}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(45,212,191,.35) 30deg,transparent 60deg);animation:sweep 4s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar .blip{position:absolute;transform:translate(-50%,-50%);text-align:center;color:#fff}
+.radar .blip .dot{width:12px;height:12px;background:#2dd4bf;border-radius:50%;margin:0 auto;box-shadow:0 0 12px #2dd4bf;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.radar .blip span{font-size:10px;display:block;max-width:80px}
+@media(max-width:640px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media print{body *{visibility:hidden}#print-slip,#print-slip *{visibility:visible}#print-slip{position:absolute;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+
+<!-- ============ APP LOCK ============ -->
+<div id="lockScreen" class="lockwrap hidden">
+  <div class="lockbox">
+    <h2 id="lockTitle">🔒 অ্যাপ লক</h2>
+    <p style="opacity:.8;margin:8px 0" id="lockSub">পিন দিন</p>
+    <input id="lockPin" type="password" maxlength="6" placeholder="••••" readonly>
+    <div class="pinpad" id="pinPad"></div>
+    <button id="lockExit" style="background:rgba(255,255,255,.15);color:#fff;margin-top:14px;width:100%">লগ আউট</button>
+  </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div style="max-width:400px;margin:40px auto" class="card">
+    <div style="text-align:center;margin-bottom:14px">
+      <img id="loginLogo" src="" style="width:80px;height:80px;border-radius:18px;display:none;object-fit:cover">
+      <h1 id="loginName" style="color:var(--theme);font-size:22px">Mohammadia Enterprise Portal</h1>
+      <p style="color:var(--muted);font-size:13px">Attendance • GPS Tracking • HR • Payroll</p>
+    </div>
+    <label>ইমপ্লয়ি কোড</label>
+    <input id="loginCode" placeholder="যেমন: ADMIN-01">
+    <label>পিন</label>
+    <input id="loginPin" type="password" placeholder="পিন">
+    <button class="btn-primary" style="width:100%;margin-top:6px" onclick="doLogin()">লগ ইন</button>
+    <p id="loginErr" style="color:var(--danger);font-size:13px;margin-top:8px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="hidden">
+  <div class="header">
+    <button class="hamb" onclick="toggleNav(true)">☰</button>
+    <img id="hLogo" style="display:none">
+    <div class="title" id="hTitle"></div>
+    <img id="hAvatar" class="avatar" style="display:none" onclick="openMyProfile()">
+    <button class="hamb" onclick="lockNow()" title="Lock Now">🔒</button>
+  </div>
+  <div class="overlay" id="overlay" onclick="toggleNav(false)"></div>
+  <div class="sidenav" id="sidenav"></div>
+  <div id="content"></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ================= STATE ================= */
+const S = {
+  user:null, settings:{}, tab:'dashboard', nav:[], users:[], orgs:[],
+  lockPin:'', pendingAction:null, stream:null, watchId:null
+};
+const $ = id => document.getElementById(id);
+const api = async (p, method='GET', body=null) => {
+  const r = await fetch('/api'+p, { method, headers:{'Content-Type':'application/json','X-Session':sessionStorage.token||''}, body: body?JSON.stringify(body):undefined });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) { toast(j.error||'ত্রুটি'); throw new Error(j.error); }
+  return j;
+};
+const toast = m => { const t=$('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2500); };
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const isSuper = () => S.user?.role==='super_admin';
+const isManager = () => ['super_admin','manager'].includes(S.user?.role);
+const orgName = id => (S.orgs.find(o=>o.id==id)||{}).name || '';
+
+/* ================= LOGIN ================= */
+async function doLogin(){
+  try{
+    const j = await api('/login','POST',{emp_code:$('loginCode').value.trim(), pin:$('loginPin').value});
+    S.user=j.user; S.settings=j.settings||{};
+    sessionStorage.token=j.token;
+    localStorage.lockUser = JSON.stringify({name:j.user.name, uid:j.user.id});
+    applyBranding(); await loadMeta();
+    $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
+    buildNav(); showTab('dashboard');
+    startTracking();
+    if(localStorage.appLock==='1') showLock(); else setLockPin('');
+  }catch(e){ $('loginErr').textContent=e.message; }
+}
+async function loadMeta(){
+  S.settings = await api('/settings');
+  S.orgs = await api('/orgs');
+  if(isSuper()) S.users = await api('/users');
+  else S.users = await api('/users');
+}
+function applyBranding(){
+  const c = S.user?.org_theme || S.settings.theme_color || '#0f766e';
+  document.documentElement.style.setProperty('--theme', c);
+  $('hTitle').textContent = S.settings.app_name || S.user.org_name || 'Portal';
+  $('loginName').textContent = S.settings.app_name || 'Mohammadia Enterprise Portal';
+  const logo = S.user?.org_logo || '';
+  if(logo){ $('hLogo').src='/photo/'+encodeURIComponent(logo); $('hLogo').style.display='block'; $('loginLogo').src=$('hLogo').src; $('loginLogo').style.display='inline-block'; }
+  if(S.user?.photo_key){ $('hAvatar').src='/photo/'+encodeURIComponent(S.user.photo_key); $('hAvatar').style.display='block'; }
+}
+
+/* ================= APP LOCK ================= */
+function buildPinPad(){
+  const pad=$('pinPad'); pad.innerHTML='';
+  [1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(k=>{
+    const b=document.createElement('button'); b.textContent=k;
+    b.onclick=()=>{ if(k==='C'){S.lockPin='';} else if(k==='⌫'){S.lockPin=S.lockPin.slice(0,-1);} else if(S.lockPin.length<6){S.lockPin+=k;}
+      $('lockPin').value='•'.repeat(S.lockPin.length); };
+    pad.appendChild(b);
+  });
+}
+function setLockPin(p){ S.savedPin=p; buildPinPad(); }
+function showLock(){
+  $('lockScreen').classList.remove('hidden');
+  $('lockTitle').textContent='🔒 অ্যাপ লক';
+  $('lockSub').textContent=(localStorage.lockUser?JSON.parse(localStorage.lockUser).name:'')+' — পিন দিন';
+  S.lockPin=''; $('lockPin').value='';
+  $('lockExit').onclick=()=>{ sessionStorage.clear(); location.reload(); };
+  $('lockPin').oninput=()=>{}; // readonly
+  // attach confirm on pinpad extra button
+  const pad=$('pinPad'); const ok=document.createElement('button'); ok.textContent='✓'; ok.style.gridColumn='span 3'; ok.style.background='rgba(255,255,255,.25)';
+  ok.onclick=()=>{
+    if(S.lockPin===(S.user?.pin||'')){ $('lockScreen').classList.add('hidden'); localStorage.appLock='1'; toast('আনলক হয়েছে'); }
+    else { S.lockPin=''; $('lockPin').value=''; $('lockSub').textContent='ভুল পিন, আবার দিন'; }
+  };
+  pad.appendChild(ok);
+}
+function lockNow(){ localStorage.appLock='1'; showLock(); }
+
+/* ================= NAV ================= */
+function toggleNav(open){ $('sidenav').classList.toggle('open',open); $('overlay').classList.toggle('show',open); }
+function buildNav(){
+  const items=[['dashboard','🏠 ড্যাশবোর্ড'],['attendance','📸 আজকের হাজিরা'],['summary','📊 অ্যাটেন্ডেন্স সামারি'],['radar','📡 লাইভ GPS রাডার'],['leaves','🗓️ ছুটি'],['payroll','💰 পেয়রোল ও স্লিপ']];
+  if(isManager()) items.push(['sales','💼 সেলস/কমিশন'],['employees','👥 কর্মচারী'],['notices','📢 নোটিস/রোস্টার']);
+  if(isSuper()) items.push(['concerns','🏢 Concerns'],['branding','🎨 ব্র্যান্ডিং ও থিম'],['access','🔐 এক্সেস ম্যাট্রিক্স'],['master','🛠️ মাস্টার ডাটা ও ক্লিনআপ']);
+  items.push(['profile','👤 আমার প্রোফাইল']);
+  $('sidenav').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fff;font-size:17px">☰ মেনু</b><button onclick="toggleNav(false)" style="background:none;color:#fff;font-size:20px">✕</button></div><hr style="border-color:#334155;margin:12px 0">`+
+    items.map(i=>`<div class="navitem" data-tab="${i[0]}" onclick="showTab('${i[0]}');toggleNav(false)">${i[1]}</div>`).join('')+
+    `<hr style="border-color:#334155;margin:12px 0"><div class="navitem" onclick="lockNow()">🔒 লক নাউ</div><div class="navitem" onclick="doLogout()">🚪 লগ আউট</div>`;
+}
+function doLogout(){ sessionStorage.clear(); localStorage.removeItem('appLock'); location.reload(); }
+
+/* ================= TABS ================= */
+async function showTab(t){
+  S.tab=t;
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.tab===t));
+  const C=$('content'); C.innerHTML='<div class="card">লোড হচ্ছে…</div>';
+  try{
+    if(t==='dashboard') await tabDashboard();
+    else if(t==='attendance') await tabAttendance();
+    else if(t==='summary') await tabSummary();
+    else if(t==='radar') await tabRadar();
+    else if(t==='leaves') await tabLeaves();
+    else if(t==='sales') await tabSales();
+    else if(t==='payroll') await tabPayroll();
+    else if(t==='employees') await tabEmployees();
+    else if(t==='notices') await tabNotices();
+    else if(t==='concerns') await tabConcerns();
+    else if(t==='branding') await tabBranding();
+    else if(t==='access') await tabAccess();
+    else if(t==='master') await tabMaster();
+    else if(t==='profile') await tabProfile(S.user.id, true);
+  }catch(e){ C.innerHTML=`<div class="card" style="color:var(--danger)">ত্রুটি: ${esc(e.message)}</div>`; }
+}
+/* ================= GPS & CAMERA ================= */
+function getGPS(){
+  return new Promise((res,rej)=>{
+    if(!navigator.geolocation) return rej(new Error('GPS সাপোর্ট নেই'));
+    navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),e=>rej(new Error('লোকেশন পাওয়া যায়নি: '+e.message)),{enableHighAccuracy:true,timeout:12000});
+  });
+}
+async function capturePhoto(videoEl){
+  const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  videoEl.srcObject=stream; S.stream=stream;
+  await new Promise(r=>setTimeout(r,600));
+  const c=document.createElement('canvas'); c.width=480; c.height=360;
+  c.getContext('2d').drawImage(videoEl,0,0,480,360);
+  const dataUrl=c.toDataURL('image/jpeg',0.55);
+  stream.getTracks().forEach(t=>t.stop());
+  return dataUrl.split(',')[1]; // base64, ~25-40KB
+}
+function stopStream(){ if(S.stream){S.stream.getTracks().forEach(t=>t.stop()); S.stream=null;} }
+
+/* ================= DASHBOARD ================= */
+async function tabDashboard(){
+  const att = (await api('/attendance/me'))[0];
+  const me = S.user;
+  let html=`<div class="card" style="display:flex;gap:14px;align-items:center">
+    ${me.photo_key?`<img src="/photo/${encodeURIComponent(me.photo_key)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`:`<div style="width:64px;height:64px;border-radius:50%;background:var(--theme);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800">${esc(me.name[0])}</div>`}
+    <div><b style="font-size:18px">${esc(me.name)}</b><br>
+    <span style="color:var(--muted);font-size:13px">${esc(me.emp_code)} • ${esc(me.designation||'')} • ${esc(me.org_name||'')}</span><br>
+    <span class="badge ${me.role==='super_admin'?'b-red':me.role==='manager'?'b-amber':'b-blue'}">${me.role==='super_admin'?'সুপার অ্যাডমিন':me.role==='manager'?'ম্যানেজার':'এমপ্লয়ি/এসআর'}</span></div></div>`;
+  html+=`<div class="card"><b>আজকের অবস্থা (${today()})</b><br><br>`;
+  if(!att) html+=`<span class="badge b-red">এখনো Check-in হয়নি</span>`;
+  else{
+    const steps=[['Check-in',att.check_in_at],['Lunch Out',att.lunch_out_at],['Lunch In',att.lunch_in_at],['Check-out',att.check_out_at]];
+    html+='<div class="grid grid-4">'+steps.map(([l,v])=>`<div class="stat" style="cursor:default"><div class="num" style="font-size:15px">${v?new Date(v).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}):'—'}</div><div class="lbl">${l}</div></div>`).join('')+'</div>';
+    html+=`<br><span class="badge ${att.status==='present'?'b-green':att.status==='late'?'b-amber':att.status==='field'?'b-blue':'b-red'}">${att.status}</span>`;
+    if(att.check_in_lat) html+=` <a class="badge b-blue" href="https://www.google.com/maps?q=${att.check_in_lat},${att.check_in_lng}" target="_blank">📍 ম্যাপ</a>`;
+    if(att.check_in_note) html+=`<p style="margin-top:8px;font-size:13px;color:var(--muted)">নোট: ${esc(att.check_in_note)}</p>`;
+  }
+  html+='</div>';
+  const notices=(await api('/notices')).slice(0,3);
+  if(notices.length) html+=`<div class="card"><b>📢 সর্বশেষ নোটিস</b>`+notices.map(n=>`<p style="margin-top:8px;font-size:14px"><b>${esc(n.title)}</b> — ${esc(n.body||'')} <span style="color:var(--muted);font-size:12px">(${esc(n.org_name||'')})</span></p>`).join('')+'</div>';
+  $('content').innerHTML=html;
+}
+
+/* ================= ATTENDANCE 4-STEP ================= */
+async function tabAttendance(){
+  const att=(await api('/attendance/me'))[0];
+  const done=s=>att&&att[s];
+  const btn=(step,label,fields)=>`<button id="btn_${step}" class="btn-primary" style="width:100%;margin:6px 0" ${done(fields)?'disabled style="opacity:.5;width:100%;margin:6px 0"':''}>${done(fields)?'✅ ':''}${label}</button>`;
+  $('content').innerHTML=`<div class="card">
+    <b>📸 ৪-স্টেপ অ্যাটেন্ডেন্স</b> — ${today()}<br>
+    <small style="color:var(--muted)">প্রতিটি স্টেপে ছবি + GPS + নোট লাগবে (ছবি অটো কম্প্রেসড ~35KB)</small><hr style="margin:12px 0">
+    ${btn('check_in','1️⃣ Check-in','check_in_at')}
+    ${btn('lunch_out','2️⃣ Lunch Out','lunch_out_at')}
+    ${btn('lunch_in','3️⃣ Lunch In','lunch_in_at')}
+    ${btn('check_out','4️⃣ Check-out','check_out_at')}
+  </div>
+  <div class="card" id="attCam" style="display:none">
+    <video id="camV" autoplay playsinline muted></video>
+    <label>ফিল্ড/কাউন্টার নোট</label>
+    <input id="attNote" placeholder="যেমন: কাউন্টারে / ফিল্ড ভিজিট — ঠিকানা">
+    <div class="row"><button class="btn-ok" onclick="submitStep()">✅ ক্যাপচার ও জমা</button><button class="btn-ghost" onclick="cancelStep()">বাতিল</button></div>
+    <p id="attStatus" style="font-size:13px;color:var(--muted)"></p>
+  </div>`;
+  [['check_in','check_in_at'],['lunch_out','lunch_out_at'],['lunch_in','lunch_in_at'],['check_out','check_out_at']].forEach(([s,f])=>{
+    const b=$('btn_'+s); if(b&&!done(f)) b.onclick=()=>startStep(s);
+  });
+}
+let currentStep=null;
+async function startStep(step){
+  currentStep=step;
+  $('attCam').style.display='block';
+  $('attStatus').textContent='GPS নেওয়া হচ্ছে…';
+  try{
+    const g=await getGPS(); S.gps=g;
+    const settings=S.settings;
+    const d=Math.round(hav(g.lat,g.lng,parseFloat(settings.office_lat||23.8103),parseFloat(settings.office_lng||90.4125)));
+    $('attStatus').textContent=`📍 অফিস থেকে ${d} মি ${d<=parseFloat(settings.geofence_radius_m||500)?'(জিওফেন্সের ভিতরে)':'(জিওফেন্সের বাইরে — ফিল্ড)'}`;
+    const photo=await capturePhoto($('camV'));
+    S.photo=photo;
+    $('attStatus').textContent+=` • 📷 ছবি ক্যাপচার হয়েছে (${Math.round(photo.length*3/4/1024)} KB)`;
+  }catch(e){ $('attStatus').textContent='⚠️ '+e.message; stopStream(); }
+}
+async function submitStep(){
+  if(!S.photo) return toast('ছবি নেই');
+  try{
+    const r=await api('/attendance','POST',{step:currentStep,lat:S.gps?.lat,lng:S.gps?.lng,photo:S.photo,note:$('attNote').value});
+    toast('✅ '+currentStep.replace('_',' ')+' সফল'+(r.status?` (${r.status})`:''));
+    S.photo=null; tabAttendance();
+  }catch(e){}
+}
+function cancelStep(){ stopStream(); S.photo=null; $('attCam').style.display='none'; }
+function hav(a,b,c,d){const R=6371000,x=Math.PI/180;const p1=(c-a)*x,p2=(d-b)*x;const h=Math.sin(p1/2)**2+Math.cos(a*x)*Math.cos(c*x)*Math.sin(p2/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
+
+/* ================= SUMMARY ================= */
+async function tabSummary(){
+  const orgId = isSuper() ? (S.selOrg||(S.orgs[0]?.id)) : S.user.org_id;
+  if(isSuper()) $('content').innerHTML=orgSelectHtml(orgId)+'<div id="sumBody"></div>';
+  else $('content').innerHTML='<div id="sumBody"></div>';
+  if(isSuper()) $('sumOrg').onchange=e=>{S.selOrg=+e.target.value;loadSummary();};
+  await loadSummary();
+}
+function orgSelectHtml(sel){
+  return `<div class="card"><label>Concern নির্বাচন</label><select id="sumOrg">${S.orgs.map(o=>`<option value="${o.id}" ${o.id==sel?'selected':''}>${esc(o.name)}</option>`).join('')}</select></div>`;
+}
+async function loadSummary(){
+  const orgId=isSuper()?(S.selOrg||S.orgs[0]?.id):S.user.org_id;
+  const d=$('sumDate')?.value||today();
+  const s=await api(`/attendance/summary?date=${d}&org_id=${orgId}`);
+  const card=(k,label,color)=>`<div class="stat" onclick="showList('${k}')"><div class="num" style="color:${color}">${s.counts[k]}</div><div class="lbl">${label}</div></div>`;
+  $('sumBody').innerHTML=`<div class="card">
+    <div class="row" style="margin-bottom:10px"><input type="date" id="sumDate" value="${d}" onchange="loadSummary()"><button class="btn-ghost" onclick="loadSummary()">🔍 দেখুন</button></div>
+    <div class="grid grid-4">
+      ${card('present','উপস্থিত','#16a34a')}${card('late','লেট','#d97706')}${card('field','ফিল্ড','#2563eb')}${card('leave','ছুটি','#7c3aed')}${card('absent','অনুপস্থিত','#dc2626')}
+    </div></div><div id="sumList"></div>`;
+  S.lastSummary=s;
+}
+function showList(k){
+  const s=S.lastSummary; if(!s) return;
+  const list=s.lists[k]||[];
+  const rows=list.map(u=>{
+    const maps=u.maps||((u.check_in_lat)?`https://www.google.com/maps?q=${u.check_in_lat},${u.check_in_lng}`:null);
+    const time=u.check_in_at?new Date(u.check_in_at).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}):'';
+    const name=u.name||orgNameEmp(u);
+    return `<tr><td>${esc(u.emp_code||'')}</td><td>${esc(name||'')}</td><td>${time}</td>
+      <td>${maps?`<a href="${maps}" target="_blank" class="badge b-blue">📍 ম্যাপ</a>`:'—'}</td>
+      <td>${esc(u.check_in_note||u.reason||'')}</td>
+      <td>${u.check_in_photo?`<img src="/photo/${encodeURIComponent(u.check_in_photo)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover">`:'—'}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted)">কেউ নেই</td></tr>';
+  openModal(`<b>${{present:'উপস্থিত',late:'লেট',field:'ফিল্ড',leave:'ছুটিতে',absent:'অনুপস্থিত'}[k]} — ${s.date}</b><br><br>
+    <table><tr><th>কোড</th><th>নাম</th><th>সময়</th><th>লোকেশন</th><th>নোট</th><th>ছবি</th></tr>${rows}</table>`,true);
+}
+function orgNameEmp(u){ return S.users.find(x=>x.id==u.id)?.name || u.name || ''; }
+
+/* ================= LIVE RADAR ================= */
+let radarTimer=null;
+async function tabRadar(){
+  const orgId=isSuper()?(S.selOrg||(S.orgs[0]?.id)):S.user.org_id;
+  $('content').innerHTML=(isSuper()?orgSelectHtml(orgId):'')+`
+    <div class="card"><b>📡 লাইভ GPS রাডার</b> <small style="color:var(--muted)">(শেষ ৩০ মিনিটের পজিশন)</small>
+    <div class="radar" id="radar"></div><div id="radarList"></div></div>`;
+  if(isSuper()) $('sumOrg').onchange=e=>{S.selOrg=+e.target.value;drawRadar();};
+  drawRadar();
+  clearInterval(radarTimer); radarTimer=setInterval(drawRadar,15000);
+}
+async function drawRadar(){
+  if(S.tab!=='radar'){clearInterval(radarTimer);return;}
+  const orgId=isSuper()?(S.selOrg||S.orgs[0]?.id):S.user.org_id;
+  const pts=await api('/live?org_id='+orgId);
+  const R=$('radar'); if(!R) return;
+  let blips='';
+  const now=Date.now();
+  pts.forEach(p=>{
+    const x=20+Math.random()*60, y=20+Math.random()*60;
+    blips+=`<div class="blip" style="left:${x}%;top:${y}%"><div class="dot"></div><span>${esc(p.name)} (${p.age_min} মি আগে)</span></div>`;
+  });
+  R.innerHTML=`<div class="sweep"></div>${blips||'<div style="color:#64748b;text-align:center;padding-top:170px">কোনো লাইভ পজিশন নেই</div>'}`;
+  $('radarList').innerHTML=`<br><table><tr><th>নাম</th><th>কোড</th><th>শেষ পিং</th><th>ম্যাপ</th></tr>${pts.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.emp_code)}</td><td>${p.age_min} মিনিট আগে</td><td><a class="badge b-blue" target="_blank" href="${p.maps}">📍</a></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--muted)">কেউ নেই</td></tr>'}</table>`;
+}
+function startTracking(){
+  if(!navigator.geolocation) return;
+  S.watchId=navigator.geolocation.watchPosition(async p=>{
+    try{ await fetch('/api/ping',{method:'POST',headers:{'Content-Type':'application/json','X-Session':sessionStorage.token||''},body:JSON.stringify({lat:p.coords.latitude,lng:p.coords.longitude})}); }catch{}
+  },()=>{},{enableHighAccuracy:true,maximumAge:60000});
+}
+
+/* ================= LEAVES ================= */
+async function tabLeaves(){
+  const list=await api('/leaves');
+  const canApprove=isManager();
+  $('content').innerHTML=`<div class="card"><b>🗓️ ছুটির আবেদন</b><br><br>
+    <div class="row"><input type="date" id="lvFrom"><input type="date" id="lvTo"></div>
+    <input id="lvReason" placeholder="কারণ">
+    <button class="btn-primary" onclick="applyLeave()">আবেদন করুন</button></div>
+    <div class="card"><b>আবেদনসমূহ</b><br><br>
+    <table><tr><th>নাম</th><th>তারিখ</th><th>কারণ</th><th>স্ট্যাটাস</th>${canApprove?'<th>অ্যাকশন</th>':''}</tr>
+    ${list.map(l=>`<tr><td>${esc(l.name)} <small>(${esc(l.emp_code||'')})</small></td><td>${l.from_date} → ${l.to_date}</td><td>${esc(l.reason||'')}</td>
+    <td><span class="badge ${l.status==='approved'?'b-green':l.status==='rejected'?'b-red':'b-amber'}">${l.status}</span></td>
+    ${canApprove&&l.status==='pending'?`<td class="row"><button class="btn-ok" style="padding:4px 10px" onclick="api('/leaves/${l.id}/approve','POST').then(tabLeaves)">✓</button><button class="btn-danger" style="padding:4px 10px" onclick="api('/leaves/${l.id}/reject','POST').then(tabLeaves)">✕</button></td>`:canApprove?'<td>—</td>':''}</tr>`).join('')}</table></div>`;
+}
+async function applyLeave(){
+  await api('/leaves','POST',{from_date:$('lvFrom').value,to_date:$('lvTo').value,reason:$('lvReason').value});
+  toast('আবেদন জমা হয়েছে'); tabLeaves();
+}
+
+/* ================= SALES (Manager) ================= */
+async function tabSales(){
+  const list=await api('/sales');
+  const emps=S.users.filter(u=>u.org_id==S.user.org_id||isSuper());
+  $('content').innerHTML=`<div class="card"><b>💼 সেলস / কমিশন এন্ট্রি</b><br><br>
+    <label>কর্মচারী</label><select id="slEmp">${emps.map(u=>`<option value="${u.id}">${esc(u.name)} (${esc(u.emp_code)})</option>`).join('')}</select>
+    <div class="row"><input type="date" id="slDate" value="${today()}"><input type="number" id="slAmt" placeholder="সেলস অ্যামাউন্ট (৳)"><input type="number" id="slCom" placeholder="কমিশন (৳)"></div>
+    <input id="slNote" placeholder="নোট">
+    <button class="btn-primary" onclick="addSale()">জমা করুন</button></div>
+    <div class="card"><b>সেলস রেজিস্টার</b><br><br><table><tr><th>তারিখ</th><th>নাম</th><th>অ্যামাউন্ট</th><th>কমিশন</th><th>নোট</th><th></th></tr>
+    ${list.map(s=>`<tr><td>${s.sale_date}</td><td>${esc(s.name)} <small>(${esc(s.emp_code||'')})</small>${s.org_name?` <span class="badge b-blue">${esc(s.org_name)}</span>`:''}</td><td>৳${s.amount}</td><td>৳${s.commission}</td><td>${esc(s.note||'')}</td><td><button class="btn-danger" style="padding:3px 9px" onclick="api('/sales/${s.id}','DELETE').then(tabSales)">🗑</button></td></tr>`).join('')}</table></div>`;
+}
+async function addSale(){
+  await api('/sales','POST',{user_id:+$('slEmp').value,sale_date:$('slDate').value,amount:+$('slAmt').value,commission:+$('slCom').value,note:$('slNote').value});
+  toast('সেলস জমা হয়েছে'); tabSales();
+}
+
+/* ================= PAYROLL ================= */
+async function tabPayroll(){
+  const now=new Date();
+  $('content').innerHTML=`<div class="card"><b>💰 পেয়রোল জেনারেট</b><br><br>
+    <div class="row"><select id="pyMonth">${['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'].map((m,i)=>`<option value="${i+1}" ${i+1===now.getMonth()+1?'selected':''}>${m}</option>`).join('')}</select>
+    <input type="number" id="pyYear" value="${now.getFullYear()}">
+    ${isSuper()?`<select id="pyOrg">${S.orgs.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:''}</div>
+    <button class="btn-primary" onclick="genPayroll()">জেনারেট করুন</button>
+    <button class="btn-ghost" onclick="loadPayroll()">স্লিপ দেখুন</button></div>
+    <div id="payBody"></div>`;
+  await loadPayroll();
+}
+async function genPayroll(){
+  const body={year:+$('pyYear').value,month:+$('pyMonth').value};
+  if(isSuper()) body.org_id=+$('pyOrg').value;
+  const r=await api('/payroll/generate','POST',body);
+  toast(`✅ ${r.count} জনের স্লিপ জেনারেট হয়েছে`); loadPayroll();
+}
+async function loadPayroll(){
+  const y=$('pyYear')?.value||new Date().getFullYear(), m=$('pyMonth')?.value||new Date().getMonth()+1;
+  const slips=await api(`/payroll?year=${y}&month=${m}`);
+  if(!slips.length){ $('payBody').innerHTML='<div class="card" style="color:var(--muted)">এই মাসের কোনো স্লিপ নেই — আগে জেনারেট করুন</div>'; return; }
+  $('payBody').innerHTML=`<div class="card"><b>স্লিপ: ${y}-${String(m).padStart(2,'0')}</b><br><br>
+    <table><tr><th>নাম</th><th>বেসিক</th><th>কমিশন</th><th>লেট কর্তন</th><th>নেট</th><th>পরিশোধ</th><th>বাকি</th><th>স্ট্যাটাস</th><th></th></tr>
+    ${slips.map(p=>{const due=p.net_payable-p.paid_amount;return `<tr><td>${esc(p.name)} <small>(${esc(p.emp_code)})</small>${p.org_name?` <span class="badge b-blue">${esc(p.org_name)}</span>`:''}</td>
+    <td>৳${p.basic}</td><td>৳${p.commission}</td><td style="color:var(--danger)">−৳${p.late_deduction}</td><td><b>৳${p.net_payable}</b></td>
+    <td>৳${p.paid_amount}</td><td style="color:${due>0?'var(--danger)':'var(--ok)'}">৳${due}</td>
+    <td><span class="badge ${due<=0?'b-green':'b-red'}">${due<=0?'Paid':'Due'}</span></td>
+    <td class="row" style="min-width:150px"><button class="btn-ghost" style="padding:4px 10px" onclick="viewSlip(${p.id},${y},${m})">🧾</button>
+    ${isManager()?`<button class="btn-ok" style="padding:4px 10px" onclick="paySlip(${p.id})">💵 পে</button>`:''}</td></tr>`}).join('')}</table></div>`;
+  S.slips=slips;
+}
+async function paySlip(id){
+  const s=S.slips.find(x=>x.id===id);
+  const amt=prompt('পরিশোধিত অ্যামাউন্ট (নেট: ৳'+s.net_payable+'):', s.net_payable);
+  if(amt===null) return;
+  await api(`/payroll/${id}/pay`,'POST',{paid_amount:+amt});
+  toast('পেমেন্ট রেকর্ড হয়েছে'); loadPayroll();
+}
+function viewSlip(id,y,m){
+  const p=S.slips.find(x=>x.id===id); if(!p) return;
+  const due=p.net_payable-p.paid_amount;
+  const waText=encodeURIComponent(`*${S.settings.app_name}*\nপে স্লিপ: ${y}-${String(m).padStart(2,'0')}\nনাম: ${p.name} (${p.emp_code})\nবেসিক: ৳${p.basic}\nকমিশন: ৳${p.commission}\nলেট কর্তন: ৳${p.late_deduction}\nনেট পেয়বল: ৳${p.net_payable}\nপরিশোধিত: ৳${p.paid_amount}\nবাকি: ৳${due}`);
+  openModal(`<div id="print-slip">
+    <div style="text-align:center;border-bottom:2px solid var(--theme);padding-bottom:8px">
+      <b style="font-size:18px;color:var(--theme)">${esc(S.settings.app_name||'Mohammadia')}</b><br>
+      <small>স্যালারি পে স্লিপ — ${y}-${String(m).padStart(2,'0')}</small></div>
+    <table style="margin-top:10px">
+    <tr><td>নাম</td><td><b>${esc(p.name)}</b> (${esc(p.emp_code)})</td></tr>
+    <tr><td>পদবি</td><td>${esc(p.designation||'—')}</td></tr>
+    <tr><td>বেসিক স্যালারি</td><td>৳${p.basic}</td></tr>
+    <tr><td>সেলস কমিশন</td><td>৳${p.commission}</td></tr>
+    <tr><td>লেট ডিডাকশন</td><td style="color:var(--danger)">−৳${p.late_deduction}</td></tr>
+    <tr style="background:#f0fdf4"><td><b>নেট পেয়বল</b></td><td><b>৳${p.net_payable}</b></td></tr>
+    <tr><td>পরিশোধিত</td><td>৳${p.paid_amount}</td></tr>
+    <tr><td>বাকি (Due)</td><td style="color:${due>0?'var(--danger)':'var(--ok)'}"><b>৳${due}</b></td></tr></table>
+    <p style="margin-top:14px;font-size:12px;color:var(--muted)">স্বাক্ষর: ______________</p></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn-primary" onclick="window.print()">🖨️ Print / PDF</button>
+      <a class="btn-ok" style="text-decoration:none;display:block;text-align:center" target="_blank" href="https://wa.me/?text=${waText}">📱 WhatsApp</a>
+      <button class="btn-ghost" onclick="closeModal()">বন্ধ</button></div>`,true);
+}
+
+/* ================= EMPLOYEES CRUD ================= */
+async function tabEmployees(){
+  const list=S.users;
+  const canEdit=isManager();
+  $('content').innerHTML=`<div class="card"><div class="row" style="align-items:center"><b style="flex:2">👥 কর্মচারী তালিকা</b>
+    ${canEdit?'<button class="btn-primary" onclick="editEmp(0)">➕ নতুন</button>':''}</div><br>
+    <table><tr><th></th><th>কোড</th><th>নাম</th><th>Concern</th><th>রোল</th><th>বেসিক</th><th>স্ট্যাটাস</th>${canEdit?'<th>অ্যাকশন</th>':''}</tr>
+    ${list.map(u=>`<tr><td>${u.photo_key?`<img src="/photo/${encodeURIComponent(u.photo_key)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">`:`<div style="width:36px;height:36px;border-radius:50%;background:var(--theme);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">${esc(u.name[0])}</div>`}</td>
+    <td>${esc(u.emp_code)}</td><td><a href="javascript:void(0)" onclick="tabProfile(${u.id})" style="color:var(--theme)">${esc(u.name)}</a><br><small style="color:var(--muted)">${esc(u.designation||'')}</small></td>
+    <td>${esc(u.org_name||'')}</td><td><span class="badge ${u.role==='super_admin'?'b-red':u.role==='manager'?'b-amber':'b-blue'}">${u.role}</span></td>
+    <td>৳${u.basic_salary||0}</td><td><span class="badge ${u.status==='active'?'b-green':'b-red'}">${u.status}</span></td>
+    ${canEdit?`<td class="row" style="min-width:120px"><button class="btn-ghost" style="padding:4px 10px" onclick="editEmp(${u.id})">✏️</button>${isSuper()&&u.role!=='super_admin'?`<button class="btn-danger" style="padding:4px 10px" onclick="delEmp(${u.id})">🗑</button>`:''}</td>`:''}</tr>`).join('')}</table></div>`;
+}
+function editEmp(id){
+  const u=id?S.users.find(x=>x.id===id):{role:'employee',org_id:S.user.org_id,pin:'0000'};
+  openModal(`<b>${id?'এডিট':'নতুন'} কর্মচারী</b><br><br>
+    ${isSuper()?`<label>Concern</label><select id="eOrg">${S.orgs.map(o=>`<option value="${o.id}" ${o.id==u.org_id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}
+    <div class="row"><input id="eCode" placeholder="ইমপ্লয়ি কোড" value="${esc(u.emp_code||'')}" ${id?'disabled':''}><input id="eName" placeholder="নাম" value="${esc(u.name||'')}"></div>
+    <div class="row"><input id="ePin" placeholder="পিন" value="${esc(u.pin||'0000')}"><input id="ePhone" placeholder="ফোন" value="${esc(u.phone||'')}"><input id="eDesig" placeholder="পদবি" value="${esc(u.designation||'')}"></div>
+    <div class="row"><input type="number" id="eSal" placeholder="বেসিক স্যালারি" value="${u.basic_salary||0}">
+    <select id="eRole">${['employee','manager','super_admin'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>
+    <select id="eStatus">${['active','inactive'].map(r=>`<option ${r===(u.status||'active')?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div class="row"><button class="btn-primary" onclick="saveEmp(${id})">সেভ</button><button class="btn-ghost" onclick="closeModal()">বাতিল</button></div>`);
+}
+async function saveEmp(id){
+  const body={emp_code:$('eCode').value.trim(),name:$('eName').value,pin:$('ePin').value,phone:$('ePhone').value,designation:$('eDesig').value,basic_salary:+$('eSal').value,role:$('eRole').value,status:$('eStatus').value};
+  if(isSuper()) body.org_id=+$('eOrg').value;
+  if(id) await api('/users/'+id,'PUT',body); else await api('/users','POST',body);
+  toast('সেভ হয়েছে'); closeModal(); await loadMeta(); tabEmployees();
+}
+async function delEmp(id){ if(!confirm('নিশ্চিত ডিলিট?')) return; await api('/users/'+id,'DELETE'); await loadMeta(); tabEmployees(); toast('ডিলিট হয়েছে'); }
+
+/* ================= PROFILE ================= */
+async function tabProfile(uid, selfView){
+  const u=S.users.find(x=>x.id===uid)||S.user;
+  const atts=await api('/attendance/me').catch(()=>[]);
+  $('content').innerHTML=`<div class="card" style="text-align:center">
+    ${u.photo_key?`<img id="pfImg" src="/photo/${encodeURIComponent(u.photo_key)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--theme)">`:`<div id="pfImg" style="width:110px;height:110px;border-radius:50%;background:var(--theme);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:44px;font-weight:800">${esc(u.name[0])}</div>`}
+    <h2 style="margin-top:8px">${esc(u.name)}</h2>
+    <p style="color:var(--muted)">${esc(u.emp_code)} • ${esc(u.designation||'')} • ${esc(u.org_name||'')}</p>
+    <span class="badge ${u.role==='super_admin'?'b-red':u.role==='manager'?'b-amber':'b-blue'}">${u.role}</span>
+    <input type="file" id="pfFile" accept="image/*" class="hidden" onchange="uploadPhoto(${u.id})">
+    <div class="row" style="margin-top:12px">
+      <button class="btn-primary" onclick="$('pfFile').click()">📷 ছবি আপলোড/পরিবর্তন</button>
+      ${u.photo_key?`<button class="btn-danger" onclick="delPhoto(${u.id})">🗑 ছবি ডিলিট</button>`:''}
+    </div></div>
+    <div class="card"><b>সাম্প্রতিক হাজিরা</b><br><br>
+    <table><tr><th>তারিখ</th><th>In</th><th>Lunch</th><th>Out</th><th>স্ট্যাটাস</th></tr>
+    ${(Array.isArray(atts)?atts:[]).slice(0,15).map(a=>`<tr><td>${a.work_date}</td><td>${a.check_in_at?new Date(a.check_in_at).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}):'—'}</td>
+    <td>${a.lunch_out_at&&a.lunch_in_at?'✓':'—'}</td><td>${a.check_out_at?new Date(a.check_out_at).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}):'—'}</td>
+    <td><span class="badge ${a.status==='present'?'b-green':a.status==='late'?'b-amber':'b-blue'}">${a.status}</span></td></tr>`).join('')}</table></div>`;
+}
+function openMyProfile(){ showTab('profile'); }
+async function uploadPhoto(uid){
+  const f=$('pfFile').files[0]; if(!f) return;
+  const c=document.createElement('canvas'); const img=new Image();
+  img.onload=async()=>{
+    const s=Math.min(1,400/Math.max(img.width,img.height));
+    c.width=img.width*s; c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const data=c.toDataURL('image/jpeg',0.6).split(',')[1];
+    await api(`/users/${uid}/photo`,'POST',{data,contentType:'image/jpeg'});
+    toast('ছবি আপলোড হয়েছে'); await loadMeta(); tabProfile(uid);
+  };
+  img.src=URL.createObjectURL(f);
+}
+async function delPhoto(uid){ if(!confirm('প্রোফাইল ছবি ডিলিট?')) return; await api(`/users/${uid}/photo`,'DELETE'); toast('ডিলিট হয়েছে'); await loadMeta(); tabProfile(uid); }
+
+/* ================= NOTICES ================= */
+async function tabNotices(){
+  const list=await api('/notices');
+  $('content').innerHTML=`<div class="card"><b>📢 নোটিস / রোস্টার পোস্ট</b><br><br>
+    <input id="ntTitle" placeholder="শিরোনাম"><textarea id="ntBody" placeholder="বিস্তারিত"></textarea>
+    <button class="btn-primary" onclick="addNotice()">পাবলিশ</button></div>
+    <div class="card">${list.map(n=>`<div style="border-bottom:1px solid #e2e8f0;padding:10px 0">
+    <b>${esc(n.title)}</b> ${n.org_name?`<span class="badge b-blue">${esc(n.org_name)}</span>`:''}
+    ${isManager()?`<button class="btn-danger" style="float:right;padding:2px 8px" onclick="api('/notices/${n.id}','DELETE').then(tabNotices)">🗑</button>`:''}
+    <p style="font-size:13px;color:var(--muted)">${esc(n.body||'')}</p></div>`).join('')||'<p style="color:var(--muted)">কোনো নোটিস নেই</p>'}</div>`;
+}
+async function addNotice(){ await api('/notices','POST',{title:$('ntTitle').value,body:$('ntBody').value}); toast('পাবলিশ হয়েছে'); tabNotices(); }
+
+/* ================= CONCERNS (Super Admin) ================= */
+async function tabConcerns(){
+  $('content').innerHTML=`<div class="card"><b>🏢 Concerns / Organizations</b><br><br>
+    <button class="btn-primary" onclick="editOrg(0)">➕ নতুন Concern</button><br><br>
+    <table><tr><th>নাম</th><th>কোড</th><th>থিম</th><th>মেইন</th><th>অ্যাকশন</th></tr>
+    ${S.orgs.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.code)}</td><td><span class="badge" style="background:${o.theme_color};color:#fff">${o.theme_color}</span></td>
+    <td>${o.is_main?'⭐':'—'}</td>
+    <td class="row" style="min-width:120px"><button class="btn-ghost" style="padding:4px 10px" onclick="editOrg(${o.id})">✏️</button>
+    ${!o.is_main?`<button class="btn-danger" style="padding:4px 10px" onclick="delOrg(${o.id})">🗑</button>`:''}</td></tr>`).join('')}</table></div>`;
+}
+function editOrg(id){
+  const o=id?S.orgs.find(x=>x.id===id):{};
+  openModal(`<b>${id?'এডিট':'নতুন'} Concern</b><br><br>
+    <input id="oName" placeholder="নাম (যেমন: Mohammadia Telecom)" value="${esc(o.name||'')}">
+    <div class="row"><input id="oCode" placeholder="কোড (যেমন: MT)" value="${esc(o.code||'')}">
+    <input type="color" id="oColor" value="${o.theme_color||'#1d4ed8'}" style="height:44px;padding:4px"></div>
+    <div class="row"><button class="btn-primary" onclick="saveOrg(${id})">সেভ</button><button class="btn-ghost" onclick="closeModal()">বাতিল</button></div>`);
+}
+async function saveOrg(id){
+  const body={name:$('oName').value,code:$('oCode').value,theme_color:$('oColor').value};
+  if(id) await api('/orgs/'+id,'PUT',body); else await api('/orgs','POST',body);
+  toast('সেভ হয়েছে'); closeModal(); S.orgs=await api('/orgs'); tabConcerns();
+}
+async function delOrg(id){ if(!confirm('Concern ডিলিট হলে এর সব ডাটা যাবে। নিশ্চিত?')) return; await api('/orgs/'+id,'DELETE'); S.orgs=await api('/orgs'); tabConcerns(); }
+
+/* ================= BRANDING & THEME ================= */
+async function tabBranding(){
+  const st=S.settings;
+  $('content').innerHTML=`<div class="card"><b>🎨 App Branding & Theme</b><br><br>
+    <label>অ্যাপের নাম</label><input id="bName" value="${esc(st.app_name||'')}">
+    <label>থিম কালার</label><input type="color" id="bColor" value="${st.theme_color||'#0f766e'}" style="height:44px;padding:4px">
+    <div class="row"><input id="bLate" type="number" placeholder="লেট থ্রেশহোল্ড (মিনিট)" value="${st.late_threshold_min||10}">
+    <input id="bRadius" type="number" placeholder="জিওফেন্স রেডিয়াস (মি)" value="${st.geofence_radius_m||500}">
+    <input id="bDays" type="number" placeholder="ক্লিনআপ (দিন)" value="${st.cleanup_days||60}"></div>
+    <div class="row"><input id="bLat" placeholder="অফিস ল্যাট" value="${st.office_lat||''}"><input id="bLng" placeholder="অফিস লং" value="${st.office_lng||''}"></div>
+    <button class="btn-primary" onclick="saveBranding()">💾 সেভ ব্র্যান্ডিং</button></div>`;
+}
+async function saveBranding(){
+  await api('/settings','PUT',{app_name:$('bName').value,theme_color:$('bColor').value,late_threshold_min:$('bLate').value,geofence_radius_m:$('bRadius').value,cleanup_days:$('bDays').value,office_lat:$('bLat').value,office_lng:$('bLng').value});
+  S.settings=await api('/settings'); applyBranding(); toast('ব্র্যান্ডিং সেভ হয়েছে');
+}
+
+/* ================= ACCESS MATRIX ================= */
+async function tabAccess(){
+  const m=await api('/access-matrix');
+  $('content').innerHTML=`<div class="card"><b>🔐 এক্সেস ম্যাট্রিক্স</b><br><br>`+
+    Object.entries(m).map(([role,perms])=>`<h4 style="margin:12px 0 6px;text-transform:uppercase;color:var(--theme)">${role==='super_admin'?'👑 Super Admin':role==='manager'?'🧑‍💼 Manager':'👤 Employee/SR'}</h4>
+    <ul style="padding-left:20px;font-size:14px">${perms.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('')+'</div>';
+}
+
+/* ================= MASTER DATA & CLEANUP ================= */
+async function tabMaster(){
+  const log=await api('/cleanup/log');
+  $('content').innerHTML=`<div class="card"><b>🛠️ মাস্টার ডাটা — ছবি ক্লিনআপ</b><br><br>
+    <p style="font-size:14px;color:var(--muted)">${S.settings.cleanup_days||60} দিনের পুরনো সব ছবি (হাজিরা + প্রোফাইল) R2 থেকে ডিলিট হবে। ডাটাবেজের রেকর্ড ও Payroll <b>অক্ষত</b> থাকবে।</p>
+    <button class="btn-danger" onclick="runCleanup()">🧹 এখনই ক্লিনআপ চালান</button></div>
+    <div class="card"><b>ক্লিনআপ হিস্টোরি</b><br><br>
+    <table><tr><th>তারিখ</th><th>ডিলিটেড ছবি</th></tr>${log.map(l=>`<tr><td>${l.created_at}</td><td>${l.deleted_count} টি</td></tr>`).join('')||'<tr><td colspan="2" style="color:var(--muted)">এখনো ক্লিনআপ হয়নি</td></tr>'}</table></div>`;
+}
+async function runCleanup(){ if(!confirm('পুরনো ছবি ডিলিট হবে। ডাটা থাকবে। চালাবেন?')) return; const r=await api('/cleanup','POST'); toast(`🧹 ${r.deleted_photos}টি ছবি ডিলিট হয়েছে`); tabMaster(); }
+
+/* ================= MODAL ================= */
+function openModal(html, wide){
+  $('modalRoot').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box ${wide?'wide':''}"><div style="text-align:right"><button class="btn-ghost" style="padding:2px 10px" onclick="closeModal()">✕</button></div>${html}</div></div>`;
+}
+function closeModal(){ $('modalRoot').innerHTML=''; }
+</script>
+</body>
+</html>
