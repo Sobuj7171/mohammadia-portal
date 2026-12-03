@@ -1,0 +1,20 @@
+name = "mohammadia-portal"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mohammadia-portal-db"
+database_id = "f4d35868-092a-4213-a671-25769f9d9610"
+
+[[r2_buckets]]
+binding = "ATTENDANCE_PHOTOS"
+bucket_name = "mohammadia-photos"
+
+# Optional: schedule the 60-day photo cleanup daily at 03:00 UTC
+# [triggers]
+# crons = ["0 3 * * *"]
